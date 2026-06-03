@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSX Dividends Calendar – Pakistan Stock Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a; --bg2:#111827; --bg3:#1a2235; --card:#151d2e;
+    --border:#1e2d45; --green:#00e676; --red:#ff4569;
+    --accent:#3b82f6; --accent2:#8b5cf6; --gold:#f59e0b;
+    --text:#e2e8f0; --muted:#64748b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(135deg,#0d1b35,#111827);
+    border-bottom:1px solid var(--border);padding:0 2rem;
+    display:flex;align-items:center;justify-content:space-between;height:64px;
+    position:sticky;top:0;z-index:100;
+  }
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,#1d4ed8,#7c3aed);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;color:#fff;
+  }
+  .logo h1{font-size:16px;font-weight:700;}
+  .logo p{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .nav-links{display:flex;gap:8px;}
+  .nav-link{
+    padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;
+    text-decoration:none;color:var(--muted);border:1px solid var(--border);
+    transition:all .2s;
+  }
+  .nav-link:hover,.nav-link.active{color:#fff;border-color:var(--accent);background:rgba(59,130,246,.15);}
+  .live-badge{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);
+    border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--green);
+  }
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  /* MAIN */
+  main{padding:2rem;max-width:1500px;margin:0 auto;}
+
+  /* YEAR SELECTOR */
+  .controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:2rem;}
+  .controls h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;}
+  .year-tabs{display:flex;gap:6px;}
+  .yr-tab{
+    padding:7px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+    border:1px solid var(--border);background:transparent;color:var(--muted);
+    font-family:inherit;transition:all .2s;
+  }
+  .yr-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .yr-tab:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+  /* SUMMARY CARDS */
+  .summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:2rem;}
+  .sum-card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px 18px;position:relative;overflow:hidden;transition:transform .2s;
+  }
+  .sum-card:hover{transform:translateY(-2px);}
+  .sum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .sum-card.blue::before{background:linear-gradient(90deg,#3b82f6,#8b5cf6);}
+  .sum-card.green::before{background:linear-gradient(90deg,#00e676,#10b981);}
+  .sum-card.gold::before{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+  .sum-card.purple::before{background:linear-gradient(90deg,#8b5cf6,#ec4899);}
+  .sum-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+  .sum-val{font-size:24px;font-weight:800;}
+  .sum-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+  /* FILTER BAR */
+  .filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .filter-label{font-size:12px;color:var(--muted);font-weight:600;}
+  .filter-btn{
+    padding:5px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;
+    border:1px solid var(--border);background:transparent;color:var(--muted);
+    font-family:inherit;transition:all .2s;
+  }
+  .filter-btn.active{background:rgba(59,130,246,.2);border-color:var(--accent);color:var(--accent);}
+  .filter-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+  .search-box{
+    margin-left:auto;padding:6px 14px;border-radius:9px;
+    background:var(--card);border:1px solid var(--border);
+    color:var(--text);font-size:12px;font-family:inherit;outline:none;width:180px;
+  }
+  .search-box:focus{border-color:var(--accent);}
+
+  /* MONTH SECTIONS */
+  .month-section{margin-bottom:2rem;}
+  .month-header{
+    display:flex;align-items:center;gap:12px;margin-bottom:12px;
+  }
+  .month-name{
+    font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+    color:var(--text);background:var(--bg3);border:1px solid var(--border);
+    border-radius:8px;padding:5px 14px;
+  }
+  .month-count{
+    font-size:11px;color:var(--muted);
+    background:var(--card);border:1px solid var(--border);
+    border-radius:6px;padding:3px 10px;
+  }
+  .month-line{flex:1;height:1px;background:var(--border);}
+  .month-total{font-size:11px;color:var(--gold);font-weight:600;}
+
+  /* DIVIDEND CARDS GRID */
+  .div-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+  .div-card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px;transition:all .2s;position:relative;overflow:hidden;cursor:default;
+  }
+  .div-card:hover{transform:translateY(-2px);border-color:rgba(59,130,246,.4);box-shadow:0 8px 30px rgba(0,0,0,.3);}
+  .div-card.paid{border-left:3px solid var(--green);}
+  .div-card.upcoming{border-left:3px solid var(--gold);}
+  .div-card.future{border-left:3px solid var(--accent2);}
+  .div-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+  .sym-badge{
+    display:flex;align-items:center;gap:8px;
+  }
+  .sym-icon{
+    width:36px;height:36px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .sym-name{font-size:14px;font-weight:700;}
+  .sym-full{font-size:10px;color:var(--muted);margin-top:1px;}
+  .div-amount-wrap{text-align:right;}
+  .div-amount{font-size:22px;font-weight:800;color:var(--gold);}
+  .div-currency{font-size:11px;color:var(--muted);}
+  .div-card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+  .div-date{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+  .status-pill{
+    font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .status-paid{background:rgba(0,230,118,.12);color:var(--green);}
+  .status-upcoming{background:rgba(245,158,11,.12);color:var(--gold);}
+  .status-future{background:rgba(139,92,246,.12);color:var(--accent2);}
+  .yield-tag{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+
+  /* LOADING */
+  .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:60px;color:var(--muted);}
+  .spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* EMPTY STATE */
+  .empty{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+
+  /* YEAR TOTAL BANNER */
+  .year-banner{
+    background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(139,92,246,.12));
+    border:1px solid rgba(59,130,246,.25);border-radius:16px;
+    padding:20px 24px;margin-bottom:2rem;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .year-banner h3{font-size:15px;font-weight:700;color:var(--text);}
+  .yb-stat{text-align:center;}
+  .yb-val{font-size:20px;font-weight:800;color:var(--gold);}
+  .yb-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+  .divider{width:1px;height:40px;background:var(--border);}
+
+  /* SCROLL BAR */
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📅</div>
+    <div>
+      <h1>PSX Dividends Calendar</h1>
+      <p>Pakistan Stock Exchange · Powered by OpenBB</p>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="psx.html" class="nav-link">📈 Dashboard</a>
+    <a href="psx_dividends.html" class="nav-link active">💰 Dividends</a>
+    <a href="psx_investment.html" class="nav-link">🔬 AI Research</a>
+  </div>
+  <div class="live-badge"><div class="live-dot"></div> Live Data</div>
+</header>
+
+<main>
+  <div class="controls">
+    <h2>💰 Dividend Calendar</h2>
+    <div class="year-tabs" id="year-tabs">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row" id="summary-row">
+    <div class="sum-card blue"><div class="sum-label">Total Dividends This Year</div><div class="sum-val" id="s-total">—</div><div class="sum-sub">payment events</div></div>
+    <div class="sum-card green"><div class="sum-label">Already Paid</div><div class="sum-val" id="s-paid">—</div><div class="sum-sub">ex-dividend date passed</div></div>
+    <div class="sum-card gold"><div class="sum-label">Upcoming</div><div class="sum-val" id="s-upcoming">—</div><div class="sum-sub">within 60 days</div></div>
+    <div class="sum-card purple"><div class="sum-label">Total PKR / Share</div><div class="sum-val" id="s-pkr">—</div><div class="sum-sub">sum all dividends</div></div>
+  </div>
+
+  <!-- Year Banner -->
+  <div class="year-banner" id="year-banner" style="display:none;">
+    <div>
+      <h3 id="banner-title">—</h3>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">All PSX dividend announcements</div>
+    </div>
+    <div class="divider"></div>
+    <div class="yb-stat"><div class="yb-val" id="b-companies">—</div><div class="yb-lbl">Companies</div></div>
+    <div class="divider"></div>
+    <div class="yb-stat"><div class="yb-val" id="b-events">—</div><div class="yb-lbl">Events</div></div>
+    <div class="divider"></div>
+    <div class="yb-stat"><div class="yb-val" id="b-highest">—</div><div class="yb-lbl">Highest Div (PKR)</div></div>
+    <div class="divider"></div>
+    <div class="yb-stat"><div class="yb-val" id="b-avg">—</div><div class="yb-lbl">Avg per Event</div></div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('paid',this)">✅ Paid</button>
+    <button class="filter-btn" onclick="setFilter('upcoming',this)">⏳ Upcoming &amp; Predicted</button>
+    <input class="search-box" id="search-box" placeholder="🔍 Search company…" oninput="renderMonths()">
+  </div>
+
+  <!-- Content -->
+  <div id="content">
+    <div class="loading"><div class="spinner"></div> Loading dividend data from OpenBB API…</div>
+  </div>
+</main>
+
+<script>
+const API = 'http://localhost:8000/api/v1';
+const TODAY = new Date();
+
+const STOCKS = [
+  { sym:'OGDC.KA',  name:'Oil & Gas Dev. Co.',  sector:'Energy',     color:'#f59e0b' },
+  { sym:'HBL.KA',   name:'Habib Bank Ltd',       sector:'Banking',    color:'#3b82f6' },
+  { sym:'MCB.KA',   name:'MCB Bank Ltd',         sector:'Banking',    color:'#0ea5e9' },
+  { sym:'PSO.KA',   name:'Pakistan State Oil',   sector:'Energy',     color:'#10b981' },
+  { sym:'LUCK.KA',  name:'Lucky Cement',         sector:'Cement',     color:'#8b5cf6' },
+  { sym:'UBL.KA',   name:'United Bank Ltd',      sector:'Banking',    color:'#ec4899' },
+  { sym:'ENGRO.KA', name:'Engro Corporation',    sector:'Fertilizer', color:'#22c55e' },
+  { sym:'PPL.KA',   name:'Pakistan Petroleum',   sector:'Energy',     color:'#ef4444' },
+  { sym:'MEBL.KA',  name:'Meezan Bank Ltd',      sector:'Banking',    color:'#14b8a6' },
+  { sym:'SYS.KA',   name:'Systems Limited',      sector:'Technology', color:'#a855f7' },
+  { sym:'BAFL.KA',  name:'Bank Alfalah Ltd',     sector:'Banking',    color:'#64748b' },
+  { sym:'FCCL.KA',  name:'Fauji Cement Co.',     sector:'Cement',     color:'#d97706' },
+  { sym:'NML.KA',   name:'Nishat Mills Ltd',     sector:'Textile',    color:'#06b6d4' },
+  { sym:'HUBC.KA',  name:'Hub Power Co.',        sector:'Energy',     color:'#f97316' },
+  { sym:'POL.KA',   name:'Pakistan Oilfields',   sector:'Energy',     color:'#84cc16' },
+];
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+let allDividends = [];   // confirmed dividends from API
+let predictedDividends = []; // predicted based on historical patterns
+let activeYear = TODAY.getFullYear();
+let activeFilter = 'all';
+let availableYears = [];
+
+// Fetch all dividends
+async function fetchDividends() {
+  const results = await Promise.allSettled(
+    STOCKS.map(async s => {
+      const r = await fetch(`${API}/equity/fundamental/dividends?symbol=${s.sym}&provider=yfinance`);
+      const d = await r.json();
+      return (d.results || []).map(x => ({
+        sym: s.sym.replace('.KA',''),
+        fullSym: s.sym,
+        name: s.name,
+        sector: s.sector,
+        color: s.color,
+        ex_dividend_date: x.ex_dividend_date,
+        amount: x.amount,
+        year: parseInt(x.ex_dividend_date.slice(0,4)),
+        month: parseInt(x.ex_dividend_date.slice(5,7)) - 1,
+        dateObj: new Date(x.ex_dividend_date),
+        predicted: false,
+      }));
+    })
+  );
+  allDividends = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+  allDividends.sort((a,b) => a.dateObj - b.dateObj);
+
+  // Build predictions for each stock based on last 3 years
+  predictedDividends = buildPredictions(allDividends);
+
+  // Get unique years (include current year always)
+  const yrs = [...new Set(allDividends.map(d=>d.year))].sort((a,b)=>b-a);
+  if (!yrs.includes(TODAY.getFullYear())) yrs.unshift(TODAY.getFullYear());
+  availableYears = yrs;
+  buildYearTabs();
+  renderAll();
+}
+
+// Build predicted future dividends based on historical payout months
+function buildPredictions(confirmed) {
+  const predicted = [];
+  const thisYear = TODAY.getFullYear();
+  const nextYear = thisYear + 1;
+
+  STOCKS.forEach(s => {
+    const sym = s.sym.replace('.KA','');
+    // Get last 3 years of data
+    const recent = confirmed.filter(d => d.sym === sym && d.year >= thisYear - 3 && d.year <= thisYear - 1);
+    if (recent.length < 2) return;
+
+    // Find typical payout months (group by month, pick most common)
+    const monthCounts = {};
+    const monthAmounts = {};
+    recent.forEach(d => {
+      monthCounts[d.month] = (monthCounts[d.month] || 0) + 1;
+      if (!monthAmounts[d.month]) monthAmounts[d.month] = [];
+      monthAmounts[d.month].push(d.amount);
+    });
+
+    // Months that appeared at least twice in last 3 years = expected pattern
+    Object.keys(monthCounts).forEach(m => {
+      const mInt = parseInt(m);
+      const avgAmt = monthAmounts[m].reduce((a,b)=>a+b,0) / monthAmounts[m].length;
+
+      // For current year: check if this month's dividend already exists
+      [thisYear, nextYear].forEach(yr => {
+        const approxDate = new Date(yr, mInt, 15); // mid-month estimate
+        if (approxDate <= TODAY) return; // skip past dates
+        // Check if confirmed dividend already exists near this month/year
+        const alreadyExists = confirmed.some(d =>
+          d.sym === sym && d.year === yr && d.month === mInt
+        );
+        if (!alreadyExists && monthCounts[m] >= 1) {
+          predicted.push({
+            sym,
+            fullSym: s.sym,
+            name: s.name,
+            sector: s.sector,
+            color: s.color,
+            ex_dividend_date: `${yr}-${String(mInt+1).padStart(2,'0')}-15`,
+            amount: parseFloat(avgAmt.toFixed(2)),
+            year: yr,
+            month: mInt,
+            dateObj: approxDate,
+            predicted: true,
+          });
+        }
+      });
+    });
+  });
+
+  return predicted.sort((a,b) => a.dateObj - b.dateObj);
+}
+
+function buildYearTabs() {
+  const el = document.getElementById('year-tabs');
+  // Show last 5 years + next year
+  const show = availableYears.slice(0,6);
+  el.innerHTML = show.map(y =>
+    `<button class="yr-tab${y===activeYear?' active':''}" onclick="setYear(${y})">${y}</button>`
+  ).join('');
+}
+
+function setYear(y) {
+  activeYear = y;
+  document.querySelectorAll('.yr-tab').forEach(t=>t.classList.toggle('active',parseInt(t.textContent)===y));
+  renderAll();
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMonths();
+}
+
+function getStatus(dateObj, isPredicted) {
+  if (isPredicted) return 'predicted';
+  const diff = (dateObj - TODAY) / (1000*60*60*24);
+  if (diff < 0) return 'paid';
+  if (diff <= 60) return 'upcoming';
+  return 'future';
+}
+
+function renderAll() {
+  const confirmed = allDividends.filter(d => d.year === activeYear);
+  const predicted = predictedDividends.filter(d => d.year === activeYear);
+  const yearDivs = [...confirmed, ...predicted];
+  const paid = confirmed.filter(d=>getStatus(d.dateObj,false)==='paid');
+  // Upcoming = confirmed future + predicted future
+  const upcomingConf = confirmed.filter(d=>getStatus(d.dateObj,false)!=='paid');
+  const totalPKR = confirmed.reduce((a,d)=>a+d.amount,0);
+  const companies = [...new Set(yearDivs.map(d=>d.sym))];
+  const highest = confirmed.length ? Math.max(...confirmed.map(d=>d.amount)) : 0;
+  const avg = confirmed.length ? totalPKR/confirmed.length : 0;
+
+  document.getElementById('s-total').textContent = confirmed.length;
+  document.getElementById('s-paid').textContent = paid.length;
+  document.getElementById('s-upcoming').textContent = upcomingConf.length + predicted.length;
+  document.getElementById('s-pkr').textContent = 'PKR '+totalPKR.toFixed(2);
+  document.getElementById('banner-title').textContent = `${activeYear} Dividend Summary`;
+  document.getElementById('b-companies').textContent = companies.length;
+  document.getElementById('b-events').textContent = yearDivs.length;
+  document.getElementById('b-highest').textContent = 'PKR '+(highest||0).toFixed(2);
+  document.getElementById('b-avg').textContent = 'PKR '+(avg||0).toFixed(2);
+  document.getElementById('year-banner').style.display = yearDivs.length ? 'flex' : 'none';
+  renderMonths();
+}
+
+function renderMonths() {
+  const query = document.getElementById('search-box').value.toLowerCase();
+
+  // For 'upcoming' filter: show ALL future dividends across all years (confirmed + predicted)
+  let pool;
+  if (activeFilter === 'upcoming') {
+    const futureConf = allDividends.filter(d => getStatus(d.dateObj, false) !== 'paid');
+    const futurePred = predictedDividends.filter(d => d.dateObj > TODAY);
+    pool = [...futureConf, ...futurePred].filter(d => {
+      if (query && !d.sym.toLowerCase().includes(query) && !d.name.toLowerCase().includes(query)) return false;
+      return true;
+    });
+    pool.sort((a,b)=>a.dateObj-b.dateObj);
+  } else {
+    const confirmed = allDividends.filter(d => d.year === activeYear);
+    const predicted = predictedDividends.filter(d => d.year === activeYear);
+    pool = [...confirmed, ...predicted].filter(d => {
+      if (query && !d.sym.toLowerCase().includes(query) && !d.name.toLowerCase().includes(query)) return false;
+      if (activeFilter === 'paid' && (d.predicted || getStatus(d.dateObj, false) !== 'paid')) return false;
+      return true;
+    });
+  }
+
+  if (!pool.length) {
+    const msg = activeFilter === 'upcoming'
+      ? `No upcoming dividends found${query ? ' matching "'+query+'"' : ''}. All announced dividends for ${TODAY.getFullYear()} have been paid. Check back later for new announcements.`
+      : `No dividend data found for ${activeYear}${query?' matching "'+query+'"':''}.`;
+    document.getElementById('content').innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+
+  // Group by year+month key
+  const byYearMonth = {};
+  pool.forEach(d => {
+    const key = `${d.year}-${String(d.month).padStart(2,'0')}`;
+    if (!byYearMonth[key]) byYearMonth[key] = { year: d.year, month: d.month, divs: [] };
+    byYearMonth[key].divs.push(d);
+  });
+
+  const sortedKeys = Object.keys(byYearMonth).sort();
+  let html = '';
+  sortedKeys.forEach(key => {
+    const { year, month, divs } = byYearMonth[key];
+    const monthTotal = divs.filter(d=>!d.predicted).reduce((a,d)=>a+d.amount,0);
+    const isCurrentMonth = (month === TODAY.getMonth() && year === TODAY.getFullYear());
+    const hasPredicted = divs.some(d=>d.predicted);
+    html += `
+    <div class="month-section">
+      <div class="month-header">
+        <div class="month-name" style="${isCurrentMonth?'border-color:var(--accent);color:var(--accent);':''}">${MONTHS[month]} ${year}${isCurrentMonth?' 📍':''}</div>
+        <div class="month-count">${divs.length} dividend${divs.length!==1?'s':''}</div>
+        ${hasPredicted ? '<span style="font-size:10px;background:rgba(139,92,246,.15);color:#8b5cf6;border:1px solid rgba(139,92,246,.3);border-radius:6px;padding:2px 8px;">🔮 Includes Predictions</span>' : ''}
+        <div class="month-line"></div>
+        ${monthTotal>0?`<div class="month-total">Confirmed: PKR ${monthTotal.toFixed(2)}</div>`:''}
+      </div>
+      <div class="div-grid">
+        ${divs.map(d => divCard(d)).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML = html;
+}
+
+function divCard(d) {
+  const status = d.predicted ? 'predicted' : getStatus(d.dateObj, false);
+  const cardClass = status === 'predicted' ? 'future' : status;
+  let statusLabel, pillClass;
+  if (status === 'paid')      { statusLabel='✅ Paid';       pillClass='status-paid'; }
+  else if (status==='upcoming'){ statusLabel='⏳ Upcoming';   pillClass='status-upcoming'; }
+  else if (status==='predicted'){statusLabel='🔮 Predicted';  pillClass='status-future'; }
+  else                         { statusLabel='🔮 Expected';   pillClass='status-future'; }
+
+  const dayStr = d.dateObj.toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short'});
+  const daysAgo = Math.round((TODAY - d.dateObj)/(1000*60*60*24));
+  const daysLeft = -daysAgo;
+  let dateNote = '';
+  if (status === 'paid') dateNote = daysAgo === 0 ? 'Today' : `${daysAgo}d ago`;
+  else if (daysLeft < 0) dateNote = `${Math.abs(daysLeft)}d ago`;
+  else dateNote = daysLeft === 0 ? 'Today' : daysLeft === 1 ? 'Tomorrow' : `In ${daysLeft}d`;
+
+  const predictedNote = d.predicted
+    ? `<div style="font-size:10px;color:#8b5cf6;margin-top:6px;">📊 Based on historical pattern (avg of last 3 yrs)</div>`
+    : '';
+
+  return `
+  <div class="div-card ${cardClass}">
+    <div class="div-card-top">
+      <div class="sym-badge">
+        <div class="sym-icon" style="background:${d.color}22;color:${d.color};border:1px solid ${d.color}44;">${d.sym.slice(0,4)}</div>
+        <div>
+          <div class="sym-name">${d.sym}</div>
+          <div class="sym-full">${d.name}</div>
+        </div>
+      </div>
+      <div class="div-amount-wrap">
+        <div class="div-amount" style="color:${d.predicted?'#8b5cf6':'var(--gold)'}">${d.predicted?'~':''}PKR ${d.amount.toFixed(2)}</div>
+        <div class="div-currency">per share${d.predicted?' (est.)':''}</div>
+      </div>
+    </div>
+    ${predictedNote}
+    <div class="div-card-bottom" style="margin-top:${d.predicted?'8px':'10px'}">
+      <div class="div-date">
+        📅 ${d.predicted?'~':''} ${dayStr}
+        <span style="color:${status==='paid'?'var(--muted)':'var(--gold)'};margin-left:4px;">(${dateNote})</span>
+      </div>
+      <div>
+        <span class="status-pill ${pillClass}">${statusLabel}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+fetchDividends();
+
+// Clock
+setInterval(()=>{
+  document.title = `PSX Dividends – ${new Date().toLocaleTimeString('en-PK',{timeZone:'Asia/Karachi'})}`;
+},1000);
+</script>
+</body>
+</html>
